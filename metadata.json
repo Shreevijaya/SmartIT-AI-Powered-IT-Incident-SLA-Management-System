@@ -1,0 +1,6 @@
+{
+  "name": "SmartIT",
+  "description": "Enterprise IT Service Management platform for incident lifecycle, SLA governance, knowledge management, and AI-assisted triage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
