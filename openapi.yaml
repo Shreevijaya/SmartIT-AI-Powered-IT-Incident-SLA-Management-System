@@ -1,0 +1,222 @@
+openapi: 3.0.3
+info:
+  title: SmartIT Enterprise ITSM API
+  version: 1.0.0
+  description: REST API for incident lifecycle, SLA governance, knowledge base, RBAC directory, reporting, and server-side Gemini AI triage.
+servers:
+  - url: http://localhost:3000
+    description: Local Development / Docker Gateway
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /api/health:
+    get:
+      summary: Service health check
+      security: []
+      responses:
+        "200":
+          description: Healthy status and AI availability
+  /api/v1/auth/bootstrap:
+    get:
+      summary: Public workspace bootstrap metadata
+      security: []
+      responses:
+        "200":
+          description: Departments and optional demo users
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate with email and password
+      security: []
+      responses:
+        "200":
+          description: Authenticated JWT and user profile
+        "401":
+          description: Invalid credentials
+  /api/v1/auth/register:
+    post:
+      summary: Register new analyst account
+      security: []
+      responses:
+        "201":
+          description: Account created and signed in
+        "409":
+          description: Email already exists
+  /api/v1/auth/google:
+    post:
+      summary: Exchange Firebase Google ID token for SmartIT JWT
+      security: []
+      responses:
+        "200":
+          description: Authenticated JWT and user profile
+  /api/v1/auth/me:
+    get:
+      summary: Current authenticated user
+      responses:
+        "200":
+          description: Sanitized user profile
+  /api/v1/incidents:
+    get:
+      summary: Query paginated incidents
+      responses:
+        "200":
+          description: Paginated incident list
+    post:
+      summary: Create incident with automated SLA calculation
+      responses:
+        "201":
+          description: Incident created
+  /api/v1/incidents/bulk:
+    patch:
+      summary: Bulk update incident status or assignee
+      responses:
+        "200":
+          description: Updated incident array
+  /api/v1/incidents/{id}:
+    get:
+      summary: Get incident details
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Incident record
+    patch:
+      summary: Update incident properties and SLA clocks
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated incident
+  /api/v1/incidents/{id}/comments:
+    post:
+      summary: Add public reply or internal work note
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Updated incident with new comment
+  /api/v1/sla-policies:
+    get:
+      summary: List SLA policies
+      responses:
+        "200":
+          description: SLA policy list
+    post:
+      summary: Create SLA policy
+      responses:
+        "201":
+          description: Created SLA policy
+  /api/v1/sla-policies/{id}:
+    put:
+      summary: Update SLA policy
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated SLA policy
+    delete:
+      summary: Delete SLA policy
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+  /api/v1/kb-articles:
+    get:
+      summary: List Knowledge Base articles
+      responses:
+        "200":
+          description: KB article list
+    post:
+      summary: Create Knowledge Base article
+      responses:
+        "201":
+          description: Created KB article
+  /api/v1/users:
+    get:
+      summary: List users
+      responses:
+        "200":
+          description: Paginated user list
+    post:
+      summary: Create user
+      responses:
+        "201":
+          description: Created user
+  /api/v1/departments:
+    get:
+      summary: List support departments
+      responses:
+        "200":
+          description: Department list
+    post:
+      summary: Create department
+      responses:
+        "201":
+          description: Created department
+  /api/v1/reports/summary:
+    get:
+      summary: Incident volume and resolution trend metrics
+      responses:
+        "200":
+          description: Summary metrics
+  /api/v1/settings:
+    get:
+      summary: Get workspace settings
+      responses:
+        "200":
+          description: Workspace settings
+    put:
+      summary: Update workspace settings
+      responses:
+        "200":
+          description: Updated settings
+  /api/v1/audit-logs:
+    get:
+      summary: List audit logs
+      responses:
+        "200":
+          description: Paginated audit entries
+  /api/v1/ai/classify:
+    post:
+      summary: Gemini AI incident classification and priority recommendation
+      responses:
+        "200":
+          description: Validated AI classification payload
+  /api/v1/ai/triage:
+    post:
+      summary: Gemini AI 5-part operational triage workbench
+      responses:
+        "200":
+          description: Validated AI triage payload
+  /api/v1/ai/chat:
+    post:
+      summary: Gemini AI contextual ITSM copilot
+      responses:
+        "200":
+          description: Copilot markdown response
